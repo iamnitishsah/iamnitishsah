@@ -2,9 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-// The page is a path through a graph: each section is a vertex.
-// Visited vertices turn periwinkle, the current one is the amber frontier,
-// and edges fill as you scroll between them.
+// A rail of nodes: one per section, filled in as you scroll.
 export default function Spine({ sections }) {
   const [state, setState] = useState({ active: 0, fill: sections.map(() => 0) });
 
@@ -52,7 +50,7 @@ export default function Spine({ sections }) {
                 <a href={`#${s.id}`} aria-current={i === state.active ? "true" : undefined}>
                   <span className="spine__dot" />
                   <span className="spine__label">
-                    <span className="spine__idx">v{i}</span> {s.label}
+                    <span className="spine__idx">0{i + 1}</span> {s.label}
                   </span>
                 </a>
                 {i < sections.length - 1 && (

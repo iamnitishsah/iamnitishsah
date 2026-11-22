@@ -89,6 +89,8 @@ export default function StateMachine() {
       tk.setAttribute("opacity", visible ? "1" : "0");
     };
     place(...S.DRAFT, false);
+    // reset the on-screen state when the loop (re)starts
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCur({ state: "DRAFT", edge: SCRIPT[0], log: [] });
 
     const frame = (now) => {

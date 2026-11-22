@@ -1,10 +1,12 @@
-import HeroGraph from "@/components/HeroGraph";
+import NeuralField from "@/components/NeuralField";
 import Spine from "@/components/Spine";
 import Reveal from "@/components/Reveal";
+import Metric from "@/components/Metric";
 import Pipeline from "@/components/viz/Pipeline";
 import StateMachine from "@/components/viz/StateMachine";
-import UnionFind from "@/components/viz/UnionFind";
-import GridPath from "@/components/viz/GridPath";
+import Router from "@/components/viz/Router";
+import Forecast from "@/components/viz/Forecast";
+import Guard from "@/components/viz/Guard";
 import Stats, { RepoStrip } from "@/components/Stats";
 import CopyEmail from "@/components/CopyEmail";
 import { profile, experience, projects, stack, achievements } from "@/data/profile";
@@ -15,30 +17,33 @@ import { cfTier, ccTier } from "@/lib/ratings";
 export const revalidate = 3600;
 
 const SECTIONS = [
-  { id: "root", label: "root" },
+  { id: "home", label: "home" },
   { id: "experience", label: "experience" },
-  { id: "shipped", label: "shipped" },
+  { id: "projects", label: "projects" },
   { id: "stats", label: "live stats" },
   { id: "stack", label: "stack" },
   { id: "achievements", label: "achievements" },
-  { id: "contact", label: "return" },
+  { id: "contact", label: "contact" },
 ];
 
-const VIZ = { statemachine: StateMachine, unionfind: UnionFind, gridpath: GridPath };
+const VIZ = { router: Router, statemachine: StateMachine, forecast: Forecast, guard: Guard };
 
 const USED_IN = {
   saptang: "Saptang Labs",
+  sectra: "S.E.C.T.R.A",
   northstar: "NorthStar",
-  campussentinel: "CampusSentinel",
   foodops: "FoodOps.AI",
+  lawbuddy: "LawBuddy",
   cp: "competitive programming",
 };
+
+const TAG_LABEL = { backend: "backend", ml: "ml", genai: "genai" };
 
 function SecHead({ idx, name, title, sub }) {
   return (
     <Reveal className="sechead">
       <p className="eyebrow">
-        <span className="eyebrow__v">v{idx}</span> {name}
+        <span className="eyebrow__v">0{idx}</span> {name}
       </p>
       <h2 className="sechead__title">{title}</h2>
       {sub && <p className="sechead__sub">{sub}</p>}
@@ -77,19 +82,20 @@ export default async function Home() {
   return (
     <>
       <header className="top">
-        <a href="#root" className="top__brand">
+        <a href="#home" className="top__brand">
           <span className="top__node" aria-hidden="true" />
           nitish<span className="dim">.sah</span>
         </a>
         <nav className="top__nav">
+          <a href="#projects">projects</a>
           <a href={profile.links.github} target="_blank" rel="noreferrer">
             github
           </a>
           <a href={profile.links.linkedin} target="_blank" rel="noreferrer">
             linkedin
           </a>
-          <a href={profile.resume} className="btn btn--sm" target="_blank" rel="noreferrer">
-            résumé
+          <a href="#contact" className="btn btn--sm">
+            get in touch
           </a>
         </nav>
       </header>
@@ -97,8 +103,8 @@ export default async function Home() {
       <Spine sections={SECTIONS} />
 
       <main>
-        {/* v0 — root */}
-        <section id="root" className="hero">
+        {/* 01 — home */}
+        <section id="home" className="hero">
           <div className="hero__text">
             <p className="eyebrow hero__status">
               <span className="dot dot--live" /> {profile.status}
@@ -107,7 +113,7 @@ export default async function Home() {
               <span>{profile.first}</span>
               <span>{profile.last}</span>
             </h1>
-            <p className="hero__role">{profile.role} · Competitive Programmer</p>
+            <p className="hero__role">{profile.role}</p>
             <p className="hero__tag">{profile.tagline}</p>
             <ul className="hero__meta">
               {profile.meta.map((m) => (
@@ -121,21 +127,21 @@ export default async function Home() {
               </li>
             </ul>
             <div className="hero__cta">
-              <a href="#shipped" className="btn btn--solid">
-                See what I’ve shipped
+              <a href="#projects" className="btn btn--solid">
+                See the work
               </a>
-              <a href={`mailto:${profile.email}`} className="btn">
-                Email me
+              <a href="#contact" className="btn">
+                Get in touch
               </a>
             </div>
           </div>
-          <HeroGraph photo={profile.photo} />
+          <NeuralField />
         </section>
 
-        {/* v1 — experience */}
+        {/* 02 — experience */}
         <section id="experience" className="sec">
           <div className="wrap">
-            <SecHead idx={1} name="experience" title={experience.company} sub={experience.domain} />
+            <SecHead idx={2} name="experience" title={experience.company} sub={experience.domain} />
             <Reveal className="exp__role">
               <span>{experience.role}</span>
               <span className="dim">{experience.period}</span>
@@ -152,14 +158,19 @@ export default async function Home() {
                 {experience.metrics.map((m) => (
                   <div key={m.label}>
                     <dt>{m.label}</dt>
-                    <dd>{m.value}</dd>
+                    <dd>
+                      <Metric value={m.value} />
+                    </dd>
                   </div>
                 ))}
               </Reveal>
               <Reveal delay={120} className="exp__side">
-                <ul className="ticks">
+                <ul className="ticks ticks--tagged">
                   {experience.points.map((p) => (
-                    <li key={p}>{p}</li>
+                    <li key={p.text}>
+                      <span className={`tag tag--${p.tag}`}>{TAG_LABEL[p.tag]}</span>
+                      {p.text}
+                    </li>
                   ))}
                 </ul>
                 <ul className="chips">
@@ -172,10 +183,15 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* v2 — projects */}
-        <section id="shipped" className="sec">
+        {/* 03 — projects */}
+        <section id="projects" className="sec">
           <div className="wrap">
-            <SecHead idx={2} name="shipped" title="Projects" sub="Each one drawn as the algorithm at its core." />
+            <SecHead
+              idx={3}
+              name="projects"
+              title="Selected work"
+              sub="Four systems I built end to end. Each diagram shows how it actually behaves."
+            />
             <div className="projects">
               {projects.map((p, i) => {
                 const Viz = VIZ[p.viz];
@@ -187,13 +203,14 @@ export default async function Home() {
                         {p.algo} <span className="dim">· {p.year}</span>
                       </p>
                       <h3 className="proj__title">{p.title}</h3>
-                      {p.badge && <p className="badge">{p.badge}</p>}
                       <p className="proj__blurb">{p.blurb}</p>
                       <dl className="metrics">
                         {p.metrics.map((m) => (
                           <div key={m.label}>
                             <dt>{m.label}</dt>
-                            <dd>{m.value}</dd>
+                            <dd>
+                              <Metric value={m.value} />
+                            </dd>
                           </div>
                         ))}
                       </dl>
@@ -231,11 +248,11 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* v3 — live stats */}
+        {/* 04 — live stats */}
         <section id="stats" className="sec">
           <div className="wrap">
             <SecHead
-              idx={3}
+              idx={4}
               name="live stats"
               title="Problem solving"
               sub="Pulled from each platform every hour — nothing on this part of the page is typed in."
@@ -249,88 +266,75 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* v4 — stack as an adjacency list */}
+        {/* 05 — stack */}
         <section id="stack" className="sec">
           <div className="wrap">
-            <SecHead idx={4} name="stack" title="adj[ ]" sub="My stack as an adjacency list. Hover a tool to see where I used it." />
-            <Reveal as="ol" className="adj">
-              {stack.map((row, r) => (
-                <li key={row.key} className="adj__row" style={{ "--r": r }}>
-                  <span className="adj__head">{row.key}</span>
-                  {row.items.map((it, k) => (
-                    <span key={it.name} className="adj__cell" style={{ "--k": k }}>
-                      <span className="adj__arrow" aria-hidden="true" />
-                      <span
-                        className="adj__node"
-                        tabIndex={0}
-                        data-in={it.in.length ? `used in · ${it.in.map((x) => USED_IN[x] || x).join(", ")}` : "learning"}
-                      >
-                        {it.name}
-                      </span>
-                    </span>
-                  ))}
-                  <span className="adj__cell" style={{ "--k": row.items.length }}>
-                    <span className="adj__arrow" aria-hidden="true" />
-                    <span className="adj__null">∅</span>
-                  </span>
-                </li>
+            <SecHead idx={5} name="stack" title="Toolbox" sub="Hover a tool to see where I used it. Faded ones are things I'm still learning or have used lightly." />
+            <div className="stack">
+              {stack.map((g, gi) => (
+                <Reveal key={g.key} delay={gi * 50} className="stack__group">
+                  <h3 className="stack__title">{g.key}</h3>
+                  <ul className="stack__items">
+                    {g.items.map((it) => (
+                      <li key={it.name}>
+                        <span
+                          className={`stack__chip ${it.in.length ? "" : "stack__chip--soft"}`}
+                          tabIndex={0}
+                          data-in={
+                            it.in.length ? `used in · ${it.in.map((x) => USED_IN[x] || x).join(", ")}` : "learning / used lightly"
+                          }
+                        >
+                          {it.name}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </Reveal>
               ))}
-            </Reveal>
+            </div>
           </div>
         </section>
 
-        {/* v5 — achievements as a linked list */}
+        {/* 06 — achievements */}
         <section id="achievements" className="sec">
           <div className="wrap">
-            <SecHead idx={5} name="achievements" title="Wins" sub="A singly linked list. Scroll sideways on small screens." />
-            <Reveal as="ol" className="ll" aria-label="Achievements">
-              <li className="ll__ptr" aria-hidden="true">
-                head
-              </li>
+            <SecHead idx={6} name="achievements" title="Recognition" sub="Hackathons, contests and certifications." />
+            <ol className="wins" aria-label="Achievements">
               {listNodes.map((n, i) => (
-                <li key={`${n.event}-${i}`} className="ll__item" style={{ "--k": i }}>
-                  <a href={n.href} target="_blank" rel="noreferrer" className="ll__node">
-                    <span className="ll__data">
-                      <span className="ll__title" style={n.color ? { color: n.color } : undefined}>
-                        {n.title}
-                      </span>
-                      <span className="ll__event">{n.event}</span>
-                      <span className="ll__where">{n.where}</span>
-                      {n.note && <span className="ll__note">{n.note}</span>}
+                <Reveal as="li" key={`${n.event}-${n.title}`} delay={i * 60} className="wins__item">
+                  <a href={n.href} target="_blank" rel="noreferrer" className="wins__card">
+                    <span className="wins__title" style={n.color ? { color: n.color } : undefined}>
+                      {n.title}
                     </span>
-                    <span className="ll__next" aria-hidden="true">
-                      next
-                    </span>
+                    <span className="wins__event">{n.event}</span>
+                    <span className="wins__where">{n.where}</span>
+                    {n.note && <span className="wins__note">{n.note}</span>}
                   </a>
-                </li>
+                </Reveal>
               ))}
-              <li className="ll__ptr ll__ptr--null" aria-hidden="true">
-                null
-              </li>
-            </Reveal>
+            </ol>
           </div>
         </section>
 
-        {/* v6 — return */}
+        {/* 07 — contact */}
         <section id="contact" className="sec sec--end">
           <div className="wrap">
             <Reveal className="end">
               <p className="eyebrow">
-                <span className="eyebrow__v">v6</span> return
+                <span className="eyebrow__v">07</span> contact
               </p>
               <h2 className="end__title">
-                <span className="dim">return</span> hire(nitish)<span className="end__semi">;</span>
+                Let’s build something <span className="end__accent">that works.</span>
               </h2>
               <p className="end__sub">{profile.status}. Fastest reply is email.</p>
               <CopyEmail email={profile.email} />
               <ul className="end__links">
                 {[
-                  ["GitHub", profile.links.github],
                   ["LinkedIn", profile.links.linkedin],
+                  ["GitHub", profile.links.github],
                   ["LeetCode", profile.links.leetcode],
                   ["Codeforces", profile.links.codeforces],
                   ["CodeChef", profile.links.codechef],
-                  ["Résumé", profile.resume],
                 ].map(([label, href]) => (
                   <li key={label}>
                     <a href={href} target="_blank" rel="noreferrer">
@@ -342,8 +346,10 @@ export default async function Home() {
             </Reveal>
           </div>
           <footer className="foot">
-            <span>© {new Date().getFullYear()} {profile.name}</span>
-            <span className="dim">Next.js · stats refresh hourly · graph drawn on canvas</span>
+            <span>
+              © {new Date().getFullYear()} {profile.name}
+            </span>
+            <span className="dim">Next.js · stats refresh hourly</span>
           </footer>
         </section>
       </main>

@@ -1,55 +1,43 @@
-import { Martian_Mono, Instrument_Sans } from "next/font/google";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import { profile } from "@/data/profile";
 import "./globals.css";
 
-const display = Martian_Mono({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const body = Instrument_Sans({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-body",
-  display: "swap",
-});
-
 const description =
-  "Nitish Kumar Sah — backend engineer and competitive programmer. Secure APIs, async pipelines, caching, system design. Live GitHub, LeetCode, Codeforces and CodeChef stats.";
+  "Nitish Kumar Sah — AI and backend engineer. Agentic RAG, text-to-SQL, forecasting and verified-citation systems, built with evals, guardrails and real deployments. Live GitHub, LeetCode, Codeforces and CodeChef stats.";
 
 export const metadata = {
   metadataBase: new URL(profile.site),
-  title: "Nitish Kumar Sah · Backend Engineer",
+  title: "Nitish Kumar Sah · AI + Backend Engineer",
   description,
   keywords: [
     "Nitish Kumar Sah",
-    "backend engineer",
-    "software engineer",
+    "AI engineer",
+    "machine learning engineer",
+    "RAG",
+    "LangGraph",
+    "text-to-SQL",
     "FastAPI",
     "NIT Rourkela",
-    "competitive programming",
   ],
   openGraph: {
-    title: "Nitish Kumar Sah · Backend Engineer",
+    title: "Nitish Kumar Sah · AI + Backend Engineer",
     description,
     url: profile.site,
     siteName: "Nitish Kumar Sah",
-    images: [{ url: "/og-preview.jpg", width: 1200, height: 630, alt: "Nitish Kumar Sah — backend engineer" }],
     type: "website",
   },
-  twitter: { card: "summary_large_image", images: ["/og-preview.jpg"] },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport = {
-  themeColor: "#0b0d13",
+  themeColor: "#0a0e1a",
   colorScheme: "dark",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en">
       <body>{children}</body>
     </html>
   );
