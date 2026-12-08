@@ -31,17 +31,6 @@ I'm an AI engineer and final-year B.Tech student at **NIT Rourkela**, where I'm 
 | **[DemandOps](https://github.com/iamnitishsah/FoodOps.AI/tree/main/DemandOps)** · [live](https://foodops-demand.streamlit.app/) <br/> ML, part of FoodOps.AI | Forecasts weekly orders for 3,597 hub and dish series. LightGBM beat Ridge and an Optuna-tuned PyTorch LSTM. | **28.61%** WAPE, 31.8% below naive |
 | **[NorthStar](https://github.com/iamnitishsah/NorthStar-Backend)** · [live](https://onenorthstar.vercel.app/) <br/> Backend | Goal-tracking portal with a role-gated approval workflow, audit log and background email. | **29** REST endpoints · **5** workflow states · **3** roles |
 
-<details>
-<summary><b>How each one is built</b></summary>
-
-- **S.E.C.T.R.A**: figures come from MySQL through a text-to-SQL agent with a sqlglot validator and a read-only database user. Explanations come from Qdrant retrieval with reranking. A stronger embedding model raised Recall@5 from 24.4% to 84.1%, and reranking raised it to 95.1%. Hybrid search with BM25 lowered it to 61.0%, so it was removed.
-- **DeliveryOps**: 20 features, leakage-safe store encoding, validation forward in time, one held-out test week, and a SHAP explanation for every estimate.
-- **DemandOps**: a full weekly grid of lag, price and promotion features, a 14-week hold-out, and a 10-week planner.
-- **Both [FoodOps.AI](https://foodops.streamlit.app/) apps** compare their features with the training data at start-up and refuse to run if they differ.
-- **NorthStar**: FastAPI and MongoDB with JWT and role checks, Celery workers over Redis, and a GitHub Actions pipeline that tests before it deploys.
-
-</details>
-
 ---
 
 ## Experience
@@ -90,8 +79,8 @@ I'm an AI engineer and final-year B.Tech student at **NIT Rourkela**, where I'm 
 ## GitHub stats
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=iamnitishsah&show_icons=true&theme=dark&bg_color=17181a&title_color=ff8660&icon_color=f0cf5b&text_color=ecede9&hide_border=true&count_private=true" height="170"/>
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=iamnitishsah&layout=compact&theme=dark&bg_color=17181a&title_color=ff8660&icon_color=f0cf5b&text_color=ecede9&hide_border=true" height="170"/>
+  <img src="assets/github-stats.svg" width="400" alt="GitHub activity: commits, contributions, pull requests and stars"/>
+  <img src="assets/top-languages.svg" width="400" alt="Top languages by code size"/>
 </p>
 
 ---
