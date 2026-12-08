@@ -1,24 +1,21 @@
 // ─────────────────────────────────────────────────────────────
-// Everything you'll want to edit lives in this file.
-// Live stats (GitHub / LeetCode / Codeforces / CodeChef) are fetched
-// in lib/stats — you don't type those numbers anywhere.
+// All the words on the site live here and in data/console.js.
+// Project numbers come from each project's own README and eval docs;
+// if a number changes there, change it here too.
+// Contest ratings are fetched live in lib/stats.js.
 // ─────────────────────────────────────────────────────────────
 
 export const profile = {
   name: "Nitish Kumar Sah",
-  first: "Nitish",
-  last: "Kumar Sah",
-  role: "AI + Backend Engineer",
-  // one string; each \n becomes a line break on the page
+  role: "AI Engineer",
   tagline:
-    "I build AI systems that show their work:\nretrieval, agents and models with guardrails, evals and a deployment behind them.",
-  meta: ["B.Tech, NIT Rourkela ’27", "SDE intern @ Saptang Labs", "Tech Lead, AI Club"],
-  status: "Open to AI / ML and applied-AI roles",
+    "I build AI systems that show their work: LLM agents, retrieval and ML models, measured before they ship.",
+  now: "Joining Sanofi’s Data & AI team in January 2027",
+  study: "Final-year B.Tech, NIT Rourkela",
   email: "iamnitishsah30@gmail.com",
-  photo: "/nitish.jpg",
+  photo: { src: "/nitish.jpeg", width: 1087, height: 1182 },
   site: "https://iamnitishsah.vercel.app",
   handles: {
-    github: "iamnitishsah",
     leetcode: "iamnitishsah",
     codeforces: "nitiSHadow",
     codechef: "nitishadow",
@@ -32,77 +29,151 @@ export const profile = {
   },
 };
 
-// Saptang Labs: backend and ML/GenAI work merged under one title.
-export const experience = {
-  company: "Saptang Labs",
-  domain: "Computer & Network Security",
-  role: "Software Engineer Intern",
-  period: "Dec 2025 – Apr 2026",
-  where: "Remote · Chennai",
-  certificate:
-    "https://drive.google.com/file/d/1oetV1C-gmDS9wfi63tGqQiE_9Hp1fYAk/view?usp=drive_link",
-  metrics: [
-    { value: "50+", label: "secure REST APIs" },
-    { value: "99%+", label: "OTP delivery" },
-    { value: "+18%", label: "F1 over rule-based baseline" },
-    { value: "50K+", label: "security logs modelled" },
-  ],
-  points: [
-    { tag: "backend", text: "50+ FastAPI endpoints with auth, RBAC, input validation and activity logging for auditable access" },
-    { tag: "backend", text: "Email-OTP MFA on an API → Redis → Celery → SMTP pipeline with 3-attempt exponential retry" },
-    { tag: "ml", text: "Classification and anomaly-detection models on 50,000+ security logs with scikit-learn, +18% F1 over rule-based detection" },
-    { tag: "ml", text: "Reusable preprocessing and EDA pipelines (Pandas, NumPy, SQL) over 100,000+ log records" },
-    { tag: "genai", text: "LLM threat-triage workflows (LangChain, Gemini, OpenAI) with automated evaluation of the generated output" },
-  ],
-  stack: ["FastAPI", "MongoDB", "Redis", "Celery", "JWT", "Docker", "Scikit-Learn", "Pandas", "LangChain"],
-};
+// `area` is one of "genai" | "ml" | "backend". The site gives each area one colour.
+// An entry with `children` is a parent heading; each child is a full project of its own.
 
-// The four featured projects. `viz` picks the animated diagram.
 export const projects = [
   {
     id: "sectra",
+    area: "genai",
     title: "S.E.C.T.R.A",
-    year: "2026",
-    viz: "router",
-    algo: "agentic RAG + text-to-SQL",
+    kind: "Agentic RAG + text-to-SQL",
     blurb:
-      "Research system over SEC 10-K filings for 20 companies. The model never supplies facts from memory: numbers come from a validated MySQL database, explanations from reranked filing text, and anything unsupported is refused.",
+      "A research assistant for SEC 10-K filings. Figures come from a database, explanations come from cited filing text, and questions the filings can’t answer are refused.",
     metrics: [
-      { value: "95.1%", label: "Recall@5 after reranking" },
-      { value: "94%", label: "router accuracy (142/151)" },
-      { value: "534K", label: "XBRL facts in MySQL" },
+      { value: "95.1%", label: "Recall@5 on 82 paraphrased questions" },
+      { value: "94%", label: "of 151 questions routed correctly" },
+      { value: "15/15", label: "unanswerable questions refused" },
+      { value: "93.5%", label: "text-to-SQL accuracy, first run" },
     ],
+    scope: "20 companies · 80 filings · 534K XBRL facts · 11.5K text chunks",
     points: [
-      "LangGraph router sends each question to SQL, text, both or refuse; a deterministic corpus check refuses unindexed companies before any search",
-      "Text-to-SQL is checked by a sqlglot AST validator and runs under a read-only database role, so a bad query can't write or leak",
-      "Measured, then removed: BM25 led on original questions (82.9%) but fell to 22% on paraphrased ones, and hybrid fusion hurt, so it was dropped",
-      "A hosted embedding model lifted dense Recall@5 from 24.4% to 84.1%; cross-encoder reranking took it to 95.1% on 82 paraphrased questions",
-      "FastAPI on AWS EC2 behind a pytest-gated GitHub Actions deploy, React frontend on Vercel",
+      "A LangGraph router sends each question to SQL, filing text, both, or a refusal. A check in plain code then rejects companies and years that aren’t indexed, before any search runs.",
+      "MySQL does the arithmetic, never the model. Generated SQL is parsed by a sqlglot validator and runs as a read-only database user.",
+      "Code checks each answer for missing citations and for numbers that don’t appear in the evidence, and flags what it finds.",
+      "FastAPI and Docker on AWS EC2. GitHub Actions runs 154 tests, and one failure stops the deploy.",
     ],
-    stack: ["Python", "FastAPI", "LangGraph", "MySQL", "Qdrant", "Docker", "GitHub Actions", "AWS EC2", "React"],
+    // Recall@5 on the paraphrased set, searching every chunk with no filters.
+    experiments: {
+      title: "What moved retrieval",
+      note: "Recall@5, 82 paraphrased questions, all 11,540 chunks",
+      rows: [
+        { step: "Small local embedding model", value: 24.4, result: "baseline" },
+        { step: "Hosted 8B embedding model", value: 84.1, result: "kept" },
+        { step: "Add BM25 with hybrid fusion", value: 61.0, result: "removed" },
+        { step: "Rerank the 60 best dense results", value: 95.1, result: "kept" },
+      ],
+      lesson:
+        "BM25 scored 82.9% on questions that reused the filing’s wording and 22.0% once they were paraphrased. Its early lead came from matching words, so it was removed.",
+    },
+    limit: "Not measured yet: whether each written answer is fully supported by the passages it cites.",
+    stack: ["Python", "LangGraph", "Qdrant", "MySQL", "sqlglot", "FastAPI", "Docker", "GitHub Actions", "AWS EC2"],
     links: [
       { label: "Live", href: "https://sectra10k.vercel.app/" },
       { label: "GitHub", href: "https://github.com/iamnitishsah/S.E.C.T.R.A" },
     ],
   },
   {
-    id: "northstar",
-    title: "NorthStar",
-    year: "2026",
-    viz: "statemachine",
-    algo: "role-gated approval workflow",
+    id: "foodops",
+    area: "ml",
+    title: "FoodOps.AI",
+    kind: "ML platform for food delivery",
     blurb:
-      "Goal-setting and performance portal where every goal moves through a role-gated approval lifecycle.",
+      "One model predicts when an order will arrive, the other how much of each dish to prepare. Both are trained on public datasets and validated forward in time.",
+    children: [
+      {
+        id: "deliveryops",
+        area: "ml",
+        title: "DeliveryOps",
+        kind: "Delivery time with a range",
+        blurb:
+          "Predicts an order’s delivery time as P10, P50 and P90, so a customer can be shown an honest range instead of one guess.",
+        metrics: [
+          { value: "9.97 min", label: "average error, 23.6% below naive" },
+          { value: "79.1%", label: "of orders inside the 80% range" },
+          { value: "192K", label: "orders after cleaning" },
+        ],
+        points: [
+          "LightGBM quantile models on 20 features, tested once on a held-out week of 51,542 orders.",
+          "Store averages are encoded leaving out each row’s own day, so an order never helps predict itself.",
+          "SHAP explains every estimate in minutes. Dispatch load is the biggest driver.",
+        ],
+        // Test MAE in minutes, lower is better.
+        benchmark: {
+          title: "Average error on the test week, lower is better",
+          unit: " min",
+          rows: [
+            { model: "Naive median", value: 13.05 },
+            { model: "Market × hour median", value: 12.26 },
+            { model: "Ridge", value: 10.28 },
+            { model: "LightGBM", value: 9.97, deployed: true },
+          ],
+        },
+        limit: "It underestimates by 3.1 minutes on average, partly because the test week ran slower than the training weeks.",
+        stack: ["LightGBM", "Quantile regression", "scikit-learn", "SHAP", "Pandas", "Streamlit"],
+        links: [
+          { label: "Live app", href: "https://foodops-delivery.streamlit.app/" },
+          { label: "GitHub", href: "https://github.com/iamnitishsah/FoodOps.AI/tree/main/DeliveryOps" },
+        ],
+      },
+      {
+        id: "demandops",
+        area: "ml",
+        title: "DemandOps",
+        kind: "Weekly demand forecasting",
+        blurb:
+          "Forecasts weekly orders for every dish at every kitchen hub, with a 10-week planner for testing prices and promotions.",
+        metrics: [
+          { value: "28.61%", label: "WAPE, 31.8% below naive" },
+          { value: "3,597", label: "hub and dish series" },
+          { value: "119.6M", label: "orders of history" },
+        ],
+        points: [
+          "Compared a naive baseline, Ridge, LightGBM and a PyTorch LSTM, tuned with Optuna over 68 trials, on a 14-week hold-out.",
+          "LightGBM beat the LSTM and is simpler to serve, so LightGBM is what runs.",
+          "The history is expanded to a full weekly grid first, so “last week” always means the previous calendar week.",
+        ],
+        // Validation WAPE in percent, lower is better.
+        benchmark: {
+          title: "Forecast error (WAPE), lower is better",
+          unit: "%",
+          rows: [
+            { model: "Naive, last week", value: 41.96 },
+            { model: "Ridge", value: 35.42 },
+            { model: "PyTorch LSTM", value: 29.85 },
+            { model: "LightGBM", value: 28.61, deployed: true },
+          ],
+        },
+        limit: "Scores are for one week ahead. Later weeks build on earlier predictions, so expect them to be less accurate.",
+        stack: ["LightGBM", "PyTorch", "LSTM", "Optuna", "scikit-learn", "Pandas", "Streamlit"],
+        links: [
+          { label: "Live app", href: "https://foodops-demand.streamlit.app/" },
+          { label: "GitHub", href: "https://github.com/iamnitishsah/FoodOps.AI/tree/main/DemandOps" },
+        ],
+      },
+    ],
+    shared: "At start-up, both apps rebuild a sample of their features, compare them with the training data, and refuse to run if they differ.",
+    links: [
+      { label: "Live", href: "https://foodops.streamlit.app/" },
+      { label: "GitHub", href: "https://github.com/iamnitishsah/FoodOps.AI" },
+    ],
+  },
+  {
+    id: "northstar",
+    area: "backend",
+    title: "NorthStar",
+    kind: "Backend and deployment",
+    blurb:
+      "A goal-tracking portal where every goal moves through an approval workflow, and each role can make only its own moves.",
     metrics: [
       { value: "29", label: "REST endpoints" },
-      { value: "5", label: "lifecycle states" },
-      { value: "14", label: "MongoDB indexes" },
+      { value: "5", label: "workflow states" },
+      { value: "3", label: "user roles" },
     ],
     points: [
-      "JWT + RBAC for Employee / Manager / Admin, with an audit log on every goal state change",
-      "100%-weightage and 8-goal validation, auto-scored check-ins across 4 progress-scoring rules, shared goals synced to every assignee",
-      "Email notifications decoupled into Celery workers over Redis with 3 automatic retries",
-      "GitHub Actions blocks deploys on failing pytest, then ships the Docker Compose stack to AWS EC2",
+      "FastAPI and MongoDB with JWT login, role checks and an audit log.",
+      "Emails run in Celery workers over Redis with three retries, so requests never wait on them.",
+      "GitHub Actions runs the tests, then deploys the Docker stack to AWS EC2.",
     ],
     stack: ["FastAPI", "MongoDB", "Redis", "Celery", "Docker", "GitHub Actions", "AWS EC2"],
     links: [
@@ -111,191 +182,161 @@ export const projects = [
       { label: "Frontend", href: "https://github.com/iamnitishsah/NorthStar-Frontend" },
     ],
   },
+];
+
+// Newest first.
+export const experience = [
   {
-    id: "foodops",
-    title: "FoodOps.AI",
-    year: "2026",
-    viz: "forecast",
-    algo: "demand forecasting + ETA ranges",
-    blurb:
-      "Food-delivery ML platform: weekly demand forecasting and delivery-time prediction, both deployed as apps.",
-    metrics: [
-      { value: "9.97", label: "min ETA error (MAE)" },
-      { value: "88.2%", label: "P90 coverage" },
-      { value: "28.6%", label: "demand WAPE" },
-    ],
-    points: [
-      "Forecasts weekly demand for 3,597 time series (119.6M orders); Ridge, LightGBM and an Optuna-tuned PyTorch LSTM benchmarked on a 14-week hold-out, LightGBM 31.8% better than naive",
-      "LightGBM with quantile loss gives calibrated P10 / P50 / P90 ETA ranges, not just point guesses",
-      "Forward-chaining time-series folds and leakage-safe target encoding; kept only features that beat a 3-seed noise floor, SHAP ranked dispatch load the top ETA driver",
-    ],
-    stack: ["Python", "LightGBM", "PyTorch", "scikit-learn", "Optuna", "SHAP", "Streamlit"],
-    links: [
-      { label: "ETA app", href: "https://foodops-delivery.streamlit.app/" },
-      { label: "Demand app", href: "https://foodops-demand.streamlit.app/" },
-      { label: "GitHub", href: "https://github.com/iamnitishsah/FoodOps.AI" },
-    ],
+    id: "sanofi",
+    company: "Sanofi",
+    role: "Intern, Data & AI",
+    period: "From Jan 2027",
+    where: "Hyderabad",
+    summary: "Joining the Data & AI team as an intern.",
   },
   {
-    id: "lawbuddy",
-    title: "LawBuddy",
-    year: "2026",
-    viz: "guard",
-    algo: "verified-citation RAG",
-    blurb:
-      "Multilingual legal-information assistant for Karnataka (security deposits, consumer refunds, unpaid salary). The model never supplies law from memory, and code checks every Act, section and case it cites.",
+    id: "saptang",
+    company: "Saptang Labs",
+    role: "Software Engineer Intern",
+    period: "Dec 2025 – Apr 2026",
+    where: "Remote · Chennai",
+    certificate:
+      "https://drive.google.com/file/d/1oetV1C-gmDS9wfi63tGqQiE_9Hp1fYAk/view?usp=drive_link",
     metrics: [
-      { value: "30/31", label: "end-to-end eval cases passed" },
-      { value: "209", label: "offline tests" },
-      { value: "4", label: "languages incl. voice" },
+      { value: "+18%", label: "F1 over the rule-based baseline" },
+      { value: "50K+", label: "security logs modeled" },
+      { value: "100K+", label: "log records processed" },
     ],
     points: [
-      "32 hand-verified knowledge-base articles; every legal statement must cite one, and a regex + registry guard regenerates then deletes anything it can't trace",
-      "Dense retrieval plus a cross-encoder reranker found the right article in the top 3 for 20/20 paraphrased questions, versus 8/20 for BM25; BM25 stays as an automatic failover",
-      "English, Hindi, Hinglish and Kannada, typed or spoken (Whisper); drafts a legal notice where code writes everything with legal weight",
-      "Docker on AWS EC2 with CI/CD, and an automatic rollback to the previous image when the health check fails",
+      { area: "ml", text: "Trained and evaluated classification and anomaly-detection models in scikit-learn on 50,000+ security logs, improving F1 by 18% over the existing rule-based detection." },
+      { area: "ml", text: "Built reusable Pandas, NumPy and SQL pipelines that handle missing values and transform features across 100,000+ log records, and analyzed how classes and attack patterns were distributed." },
+      { area: "genai", text: "Built LangChain pipelines on Gemini and OpenAI models that summarize and categorize security events for analysts." },
+      { area: "genai", text: "Added automated evaluation checks to measure and track the quality of the LLM output." },
     ],
-    stack: ["Python", "FastAPI", "RAG", "NVIDIA embeddings + rerank", "Whisper", "React", "Docker", "AWS EC2"],
-    links: [{ label: "GitHub", href: "https://github.com/iamnitishsah/LawBuddy" }],
+    stack: ["Python", "scikit-learn", "Pandas", "NumPy", "SQL", "LangChain", "Gemini", "OpenAI"],
   },
 ];
 
-// Grouped skills. `in` = where it was used (project ids / "saptang" / "cp").
-export const stack = [
+// `in` = where it was used. These are also the filter buttons, in this order.
+export const usedIn = {
+  sectra: "S.E.C.T.R.A",
+  foodops: "FoodOps.AI",
+  northstar: "NorthStar",
+  saptang: "Saptang Labs",
+};
+
+export const skills = [
   {
-    key: "Languages",
+    area: "genai",
+    title: "GenAI and LLM systems",
     items: [
-      { name: "Python", in: ["saptang", "sectra", "northstar", "foodops", "lawbuddy"] },
-      { name: "C++", in: ["cp"] },
-      { name: "SQL", in: ["saptang", "sectra"] },
-      { name: "TypeScript", in: ["sectra", "lawbuddy"] },
+      { name: "RAG", in: ["sectra"] },
+      { name: "AI agents", in: ["sectra"] },
+      { name: "LangGraph", in: ["sectra"] },
+      { name: "LangChain", in: ["saptang"] },
+      { name: "Text-to-SQL", in: ["sectra"] },
+      { name: "Embeddings", in: ["sectra", "foodops"] },
+      { name: "Reranking", in: ["sectra"] },
+      { name: "Qdrant", in: ["sectra"] },
+      { name: "LLM evaluation", in: ["saptang", "sectra"] },
+      { name: "Guardrails", in: ["sectra"] },
+      { name: "Prompt engineering", in: ["saptang", "sectra"] },
     ],
   },
   {
-    key: "Machine learning",
+    area: "ml",
+    title: "Machine learning and deep learning",
     items: [
       { name: "LightGBM", in: ["foodops"] },
-      { name: "Scikit-Learn", in: ["saptang", "foodops"] },
-      { name: "Pandas", in: ["saptang", "foodops"] },
-      { name: "NumPy", in: ["saptang", "foodops"] },
-      { name: "Time-series forecasting", in: ["foodops"] },
-      { name: "Quantile regression", in: ["foodops"] },
-      { name: "SHAP", in: ["foodops"] },
-      { name: "Optuna", in: ["foodops"] },
-    ],
-  },
-  {
-    key: "Deep learning & NLP",
-    items: [
+      { name: "scikit-learn", in: ["saptang", "foodops"] },
       { name: "PyTorch", in: ["foodops"] },
       { name: "LSTM", in: ["foodops"] },
       { name: "Transformers", in: [] },
-      { name: "Embeddings", in: ["sectra", "lawbuddy"] },
-      { name: "Cross-encoder reranking", in: ["sectra", "lawbuddy"] },
-      { name: "Vector search", in: ["sectra", "lawbuddy"] },
-      { name: "BM25", in: ["sectra", "lawbuddy"] },
-      { name: "Whisper", in: ["lawbuddy"] },
+      { name: "Time-series forecasting", in: ["foodops"] },
+      { name: "Quantile regression", in: ["foodops"] },
+      { name: "Anomaly detection", in: ["saptang"] },
+      { name: "Feature engineering", in: ["saptang", "foodops"] },
+      { name: "SHAP", in: ["foodops"] },
+      { name: "Optuna", in: ["foodops"] },
+      { name: "Pandas", in: ["saptang", "foodops"] },
+      { name: "NumPy", in: ["saptang", "foodops"] },
     ],
   },
   {
-    key: "GenAI & LLM systems",
+    area: "backend",
+    title: "Backend and MLOps",
     items: [
-      { name: "RAG", in: ["sectra", "lawbuddy"] },
-      { name: "LangGraph", in: ["sectra"] },
-      { name: "LangChain", in: ["saptang"] },
-      { name: "AI agents", in: ["sectra"] },
-      { name: "Text-to-SQL", in: ["sectra"] },
-      { name: "Prompt engineering", in: ["saptang", "sectra", "lawbuddy"] },
-      { name: "LLM evaluation", in: ["saptang", "sectra", "lawbuddy"] },
-      { name: "Guardrails", in: ["sectra", "lawbuddy"] },
-      { name: "Claude Code", in: [] },
-    ],
-  },
-  {
-    key: "Backend",
-    items: [
-      { name: "FastAPI", in: ["saptang", "sectra", "northstar", "lawbuddy"] },
-      { name: "Django REST", in: [] },
-      { name: "Pydantic", in: ["saptang", "northstar", "sectra", "lawbuddy"] },
-      { name: "Celery", in: ["saptang", "northstar"] },
-      { name: "asyncio", in: ["saptang", "northstar"] },
-      { name: "JWT · RBAC", in: ["saptang", "northstar"] },
-      { name: "REST API design", in: ["saptang", "northstar", "sectra", "lawbuddy"] },
-      { name: "pytest", in: ["northstar", "sectra", "lawbuddy"] },
+      { name: "FastAPI", in: ["sectra", "northstar"] },
+      { name: "Docker", in: ["sectra", "northstar"] },
+      { name: "GitHub Actions", in: ["sectra", "northstar"] },
+      { name: "AWS EC2", in: ["sectra", "northstar"] },
+      { name: "MySQL", in: ["sectra"] },
+      { name: "MongoDB", in: ["northstar"] },
+      { name: "Redis", in: ["northstar"] },
+      { name: "Celery", in: ["northstar"] },
+      { name: "pytest", in: ["sectra", "northstar"] },
       { name: "Streamlit", in: ["foodops"] },
     ],
   },
   {
-    key: "Data",
+    area: null,
+    title: "Languages",
     items: [
-      { name: "MySQL", in: ["sectra"] },
-      { name: "MongoDB", in: ["saptang", "northstar"] },
-      { name: "Redis", in: ["saptang", "northstar"] },
-      { name: "Qdrant", in: ["sectra"] },
-    ],
-  },
-  {
-    key: "Infra & tooling",
-    items: [
-      { name: "Docker", in: ["saptang", "sectra", "northstar", "lawbuddy"] },
-      { name: "GitHub Actions CI/CD", in: ["sectra", "northstar", "lawbuddy"] },
-      { name: "AWS EC2", in: ["sectra", "northstar", "lawbuddy"] },
-      { name: "Vercel", in: ["sectra", "northstar", "lawbuddy"] },
-      { name: "Linux", in: [] },
-      { name: "Git", in: [] },
-      { name: "Postman", in: [] },
-      { name: "Swagger / OpenAPI", in: [] },
-    ],
-  },
-  {
-    key: "Frontend",
-    items: [
-      { name: "React", in: ["northstar", "sectra", "lawbuddy"] },
-      { name: "Next.js", in: [] },
-      { name: "Tailwind", in: ["sectra", "lawbuddy"] },
+      { name: "Python", in: ["saptang", "sectra", "foodops", "northstar"] },
+      { name: "SQL", in: ["saptang", "sectra"] },
+      { name: "C++", in: [] },
     ],
   },
 ];
 
-export const achievements = [
+export const about = {
+  text: "I’m a final-year Biotechnology student at NIT Rourkela who builds AI systems. The model is usually the easy part. I spend most of my time on the data going in, the checks around the output, and the tests that tell me whether a change helped.",
+  education: {
+    school: "National Institute of Technology, Rourkela",
+    degree: "B.Tech in Biotechnology",
+    period: "Aug 2023 – May 2027",
+    coursework: [
+      "Machine Learning",
+      "Deep Learning",
+      "Probability & Statistics",
+      "Linear Algebra & Calculus",
+      "Data Structures & Algorithms",
+      "Database Management Systems",
+    ],
+  },
+  roles: [
+    { title: "Tech Lead", org: "AI Club, NIT Rourkela" },
+    { title: "Treasurer", org: "Pantomime, the dramatics club", period: "Mar 2024 – present" },
+  ],
+};
+
+export const hackathons = [
   {
-    title: "Runner-up",
-    event: "Ethos 2025",
-    where: "IIT Guwahati",
-    note: "national hackathon · team lead",
+    title: "Runner-up, Ethos 2025",
+    detail: "National hackathon at IIT Guwahati, as team lead",
     href: "https://drive.google.com/drive/folders/18v1dUkxh1Sssssg4KZjA8nYXXXTiTihl?usp=sharing",
   },
   {
-    title: "2nd Runner-up",
-    event: "Hackfest’25",
-    where: "IIT (ISM) Dhanbad",
-    note: "tech-fest hackathon",
+    title: "2nd Runner-up, Hackfest’25",
+    detail: "Tech-fest hackathon at IIT (ISM) Dhanbad",
     href: "https://drive.google.com/drive/folders/18v1dUkxh1Sssssg4KZjA8nYXXXTiTihl?usp=sharing",
   },
-  { live: "codeforces" },
-  { live: "codechef" },
+];
+
+export const certificates = [
   {
     title: "Advanced Learning Algorithms",
-    event: "DeepLearning.AI",
-    where: "Coursera",
-    note: "certification",
+    detail: "DeepLearning.AI",
     href: "https://www.coursera.org/account/accomplishments/verify/JC23T9W6LH1V",
   },
   {
     title: "Supervised Machine Learning",
-    event: "DeepLearning.AI",
-    where: "Coursera",
-    note: "certification",
+    detail: "DeepLearning.AI",
     href: "https://coursera.org/share/27243bdc6b6146a9d01863b888e2ce01",
   },
 ];
 
-// Projects featured above — hidden from the auto-pulled "more on GitHub" strip.
-export const hiddenRepos = [
-  "iamnitishsah",
-  "S.E.C.T.R.A",
-  "NorthStar-Backend",
-  "NorthStar-Frontend",
-  "FoodOps.AI",
-  "LawBuddy",
-];
+export const contact = {
+  title: "Let’s connect.",
+  text: "Email is the fastest way to reach me.",
+};

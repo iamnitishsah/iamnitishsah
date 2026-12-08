@@ -15,11 +15,9 @@ export default function CopyEmail({ email }) {
   };
   return (
     <div className="mail">
-      <a className="mail__addr" href={`mailto:${email}`}>
-        {email}
-      </a>
-      <button type="button" className="chip-btn" onClick={copy} aria-live="polite">
-        {copied ? "copied ✓" : "copy"}
+      <a href={`mailto:${email}`}>{email}</a>
+      <button type="button" className="card-btn" onClick={copy}>
+        <span aria-live="polite">{copied ? "Copied" : "Copy email"}</span>
       </button>
     </div>
   );

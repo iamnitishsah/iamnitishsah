@@ -1,14 +1,15 @@
-import "@fontsource-variable/inter";
-import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/archivo/wdth.css";
 import { profile } from "@/data/profile";
 import "./globals.css";
+import "./projects.css";
+import "./sections.css";
 
 const description =
-  "Nitish Kumar Sah — AI and backend engineer. Agentic RAG, text-to-SQL, forecasting and verified-citation systems, built with evals, guardrails and real deployments. Live GitHub, LeetCode, Codeforces and CodeChef stats.";
+  "Nitish Kumar Sah is an AI engineer building LLM agents, retrieval and ML models that are measured before they ship. Projects: S.E.C.T.R.A, DeliveryOps, DemandOps and NorthStar.";
 
 export const metadata = {
   metadataBase: new URL(profile.site),
-  title: "Nitish Kumar Sah · AI + Backend Engineer",
+  title: "Nitish Kumar Sah · AI Engineer",
   description,
   keywords: [
     "Nitish Kumar Sah",
@@ -17,11 +18,12 @@ export const metadata = {
     "RAG",
     "LangGraph",
     "text-to-SQL",
-    "FastAPI",
+    "LightGBM",
     "NIT Rourkela",
   ],
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "Nitish Kumar Sah · AI + Backend Engineer",
+    title: "Nitish Kumar Sah · AI Engineer",
     description,
     url: profile.site,
     siteName: "Nitish Kumar Sah",
@@ -31,7 +33,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#0a0e1a",
+  themeColor: "#17181a",
   colorScheme: "dark",
 };
 
