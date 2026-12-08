@@ -5,9 +5,7 @@
 text { font-family: Archivo, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #ecede9 }
 .title { font-size: 16px; font-weight: 700 }
 .value { font-size: 30px; font-weight: 700 }
-.label { font-size: 13px }
 .muted { font-size: 12px; fill: #a9adac }
-.bar { fill: #ff8660 }
 </style>
 <rect width="400" height="220" rx="6" fill="#17181a"/>
 <text class="title" x="24" y="36">GitHub activity</text>

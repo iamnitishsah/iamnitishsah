@@ -80,7 +80,6 @@ I'm an AI engineer and final-year B.Tech student at **NIT Rourkela**, where I'm 
 
 <p align="center">
   <img src="assets/github-stats.svg" width="400" alt="GitHub activity: commits, contributions, pull requests and stars"/>
-  <img src="assets/top-languages.svg" width="400" alt="Top languages by code size"/>
 </p>
 
 ---

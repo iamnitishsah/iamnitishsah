@@ -1,4 +1,4 @@
-name: Update GitHub cards
+name: Update GitHub card
 
 on:
   schedule:
@@ -7,14 +7,14 @@ on:
   push:
     branches: [main]
     paths:
-      - scripts/github-cards.mjs
-      - .github/workflows/github-cards.yml
+      - scripts/github-card.mjs
+      - .github/workflows/github-card.yml
 
 permissions:
   contents: write
 
 concurrency:
-  group: github-cards
+  group: github-card
 
 jobs:
   update:
@@ -25,20 +25,20 @@ jobs:
         with:
           ref: main
 
-      - name: Draw the cards
-        run: node scripts/github-cards.mjs
+      - name: Draw the card
+        run: node scripts/github-card.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Commit them if they changed
+      - name: Commit it if it changed
         run: |
-          git add assets/github-stats.svg assets/top-languages.svg
+          git add assets/github-stats.svg
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update GitHub cards"
+          git commit -m "Update GitHub card"
           git pull --rebase origin main
           git push origin HEAD:main
