@@ -1,5 +1,5 @@
 // Draws the GitHub activity card in the README from GitHub's own API.
-// Run daily by .github/workflows/github-card.yml. To run it by hand:
+// To refresh the card manually:
 //   GITHUB_TOKEN=$(gh auth token) node scripts/github-card.mjs
 // Any failure exits before the file is written, so the last good card stays in place.
 
